@@ -1,9 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import Quickshell.Wayland
 
 PanelWindow {
+    id: root
     property bool overlayInteract: false
 
     WlrLayershell.layer: WlrLayer.Overlay
@@ -27,26 +30,27 @@ PanelWindow {
         opacity: 1
 
         Repeater {
-            model: JSON.parse(DuckBackend.lyric)
+            model: DuckBackend.members
 
             delegate: Item {
-                required property var modelData
+                id: user
+                required property DiscordUser modelData
                 width: childrenRect.width
                 height: 48
 
                 Rectangle {
-                    color: modelData.talking ? "#57F287" : "transparent"
+                    color: user.modelData.talking ? "#57F287" : "transparent"
                     anchors.centerIn: pfpImg
                     width: pfpImg.width + 4
                     height: pfpImg.height + 4
                     radius: width
                 }
                 Image {
+                    id: pfpImg
                     width: 48
                     height: 48
-                    id: pfpImg
                     cache: true
-                    source: "https://cdn.discordapp.com/avatars/" + modelData.id + "/" + modelData.avatar
+                    source: "https://cdn.discordapp.com/avatars/" + user.modelData.userID + "/" + user.modelData.avatar
                     layer.enabled: true
                     layer.effect: OpacityMask {
                         maskSource: Item {
@@ -60,7 +64,6 @@ PanelWindow {
                             }
                         }
                     }
-
                 }
 
                 Rectangle {
@@ -78,15 +81,15 @@ PanelWindow {
                     anchors.leftMargin: 15
                     anchors.verticalCenter: parent.verticalCenter
 
-                    text: modelData.nick
+                    text: user.modelData.nickname
                     color: {
-                        switch (modelData.status) {
-                            case 0: //unmuted
-                                return "white";
-                            case 1: // muted
-                                return "#aaa";
-                            case 2: // deafen
-                                return "#ff9999";
+                        switch (user.modelData.status) {
+                        case 0: //unmuted
+                            return "white";
+                        case 1: // muted
+                            return "#aaa";
+                        case 2: // deafen
+                            return "#ff9999";
                         }
                     }
                     font.pixelSize: 14
@@ -105,7 +108,7 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
 
-        onClicked: overlayInteract = false;
+        onClicked: root.overlayInteract = false
     }
 
     MouseArea {
@@ -114,5 +117,5 @@ PanelWindow {
         drag.target: vcList
     }
 
-    mask: Region{}
+    mask: Region {}
 }
